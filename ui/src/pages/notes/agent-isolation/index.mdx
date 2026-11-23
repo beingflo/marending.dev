@@ -35,18 +35,24 @@ imagination of AI turns from utopia to distopia, my concerns are changing. With 
 improving, I worry less about accidental exposure or mistakes anymore. Instead, I now expect
 malicious content poisoning or tricking agents into exfiltrating sensitive content from my machine.
 
+## Threats
+
 And as I ponder the solution to this scenario, it becomes clear that there is large overlap with
-traditional supply chain attacks.
-
----
-
-Threats:
+traditional supply chain attacks. I want to explore here mostly isolation mechanisms to avoid giving
+untrusted code and AI agents access to anything sensitive. Build attestation, artifact signing etc.
+are further techniques that I consider out of scope for my use cases.
 
 - Dependency updates
 - Third party software
 - AI agents
 
-Options:
+Things to isolate:
+
+- Files (access)
+- Network (egress)
+- Secrets
+
+## Isolation mechanisms
 
 - OS process sandbox (seatbelt, bubblewrap)
 - Containers
@@ -56,25 +62,21 @@ Options:
 
 Containers share host kernel -> more exposure
 
-Things to isolate:
-
-- Files (access)
-- Network (egress)
-- Secrets
-
-Additional considerations:
-
-- reproducible builds
-- pin lockfiles
-- dependency cooldown
-
 Things to look at:
 
 - smolmachines
 - lima
 - firecracker / kata containers
 
-Things to decide:
+## Further
+
+- reproducible builds
+- pin lockfiles
+- dependency cooldown
+
+---
+
+## Things to decide:
 
 - Repository inside / outside isolation
 - Secrets inside isolation / injected in proxy
