@@ -15,7 +15,28 @@ Then, people started targeting shared libraries for nefarious purposes. Now we h
 is used to installing and running free code liberally, but that code should not be trusted anymore.
 At least once
 [Shai Hulud](https://krebsonsecurity.com/2025/09/self-replicating-worm-hits-180-software-packages/)
-hit, it's on everyones mind.
+hit, it's on everyones mind. Yet, everyone is expecting package managers and language tooling to
+take care of it, little real reflection is happening in the mindset of software engineers on
+changing their attitudes and workflows. I found myself in the same situation. My only reaction was
+to [move sensitive credentials off disk into a password manager](/notes/keys-in-pm/).
+
+Then I started using AI agents extensively. I went through the usual rollercoaster: First, I
+hand-approved every command the LLM wanted to run. Then with more experience came more trust, and I
+started skimming commands. As models got more and more capable of long-horizon tasks, the need for a
+more hands-off workflow arose. I briefly looked around and found a convenient and light-weight
+sandboxing mechanism in [nono](https://nono.sh/). It uses Seatbelt on macOS to restrict the agent
+process' access to files and network. That was proving to be annoying at times, so I stopped using
+it without replacement. The frontier models were starting to drop less and less production
+databases, so my vigilance lapsed.
+
+That brings us to today: I've been rawdogging LLMs for months now, locking my worries away in the
+back of my mind. But enough is enough, it's time to jail the clankers. And to be clear, as our
+imagination of AI turns from utopia to distopia, my concerns are changing. With models rapidly
+improving, I worry less about accidental exposure or mistakes anymore. Instead, I now expect
+malicious content poisoning or tricking agents into exfiltrating sensitive content from my machine.
+
+And as I ponder the solution to this scenario, it becomes clear that there is large overlap with
+traditional supply chain attacks.
 
 ---
 
