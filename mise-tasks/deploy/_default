@@ -40,7 +40,8 @@ note "building ${image}"
 build_image "$image"
 
 note "shipping ${image} to ${host}"
-in_buildvm podman save "$image" | zstd -q -T0 | ssh "$host" 'zstd -q -d | podman load'
+# podman save is a binary stream; plain exec buffers and truncates it.
+in_buildvm_stream podman save "$image" | zstd -q -T0 | ssh "$host" 'zstd -q -d | podman load'
 # Keep one tag so the layers stay cached, without a tag piling up per deploy.
 in_buildvm sh -c "podman tag '$image' localhost/marending:previous && podman rmi '$image'" >/dev/null
 ssh "$host" "podman tag ${image} localhost/marending:current"
