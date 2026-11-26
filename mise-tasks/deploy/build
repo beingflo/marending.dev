@@ -1,18 +1,31 @@
 #!/usr/bin/env bash
-#MISE description="Build the container image locally (no shipping or restart)"
+#MISE description="Build the container image in the build machine, then load it for container:run"
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root"
 # shellcheck source=/dev/null
 source "$root/mise-tasks/lib/env.sh"
+# shellcheck source=/dev/null
+source "$root/mise-tasks/lib/buildvm.sh"
 
+# The image is built in the build machine, but container:run shows it with the
+# Mac's podman, so it is copied over here.
 command -v podman >/dev/null || die "podman not found"
 podman info >/dev/null 2>&1 || die "podman machine is not running"
+
+buildvm_up
+trap buildvm_stop EXIT
 
 tag="$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo nogit)"
 image="localhost/marending:${tag}"
 
 note "building ${image}"
-podman build -t "$image" -t localhost/marending:current .
+build_image "$image"
+
+note "loading ${image} into the Mac's podman"
+in_buildvm podman save "$image" | podman load
+podman tag "$image" localhost/marending:current
+podman rmi "$image" >/dev/null
+in_buildvm sh -c "podman tag '$image' localhost/marending:previous && podman rmi '$image'" >/dev/null
 note "built ${image} (also tagged localhost/marending:current)"

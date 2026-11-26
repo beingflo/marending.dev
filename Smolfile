@@ -1,0 +1,57 @@
+# The machine `m` runs in (see mise.toml). Agents, dependencies and the Astro
+# dev server execute here; the Mac keeps the editor, jj and the deploy.
+#
+#   mise run vm:up        create if needed, start, install tools and dependencies
+#   mise run vm:down      stop it; the disk and Pi's sessions are kept
+#   mise run vm:destroy   save Pi's sessions to the Mac, then delete it
+#   mise run vm:recreate  destroy, then up
+#
+# Read when the machine is created: after editing, `mise run vm:recreate`.
+
+image = "debian:bookworm-slim"
+cpus = 4
+memory = 6144
+
+workdir = "/workspace"
+
+volumes = [
+  ".:/workspace",
+  "./.git:/workspace/.git:ro",
+  "./.jj:/workspace/.jj:ro",
+  # Dependency stores on the machine's own disk, so no Linux build lands on the Mac.
+  "/workspace/ui/node_modules",
+  "/workspace/service/target",
+]
+
+ports = ["4321:4321"]
+
+env = [
+  "PATH=/root/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "MISE_TRUSTED_CONFIG_PATHS=/workspace",
+  # Astro only listens on loopback unless told otherwise; the published port
+  # forwards to the machine's non-loopback interface.
+  "MARENDING_DEV_HOST=0.0.0.0",
+]
+
+init = [
+  # python3 + cairo/pango/... are for node-canvas: v3.1.0 publishes no
+  # linux-arm64 prebuild, so npm falls back to `node-gyp rebuild`.
+  "apt-get update -qq && apt-get install -yqq --no-install-recommends git curl ca-certificates build-essential pkg-config unzip xz-utils zstd ripgrep fish python3 libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev >/dev/null",
+  "git config --system --add safe.directory '*'",
+  "curl -fsSL https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh",
+  "mise use --global pi@latest",
+  "mkdir -p /root/.pi/agent",
+]
+
+[network]
+block_private = true
+
+[[network.credentials]]
+name = "deepseek"
+environment_variable = "DEEPSEEK_API_KEY"
+allowed_hosts = ["api.deepseek.com"]
+
+[[network.credentials]]
+name = "openrouter"
+environment_variable = "OPENROUTER_API_KEY"
+allowed_hosts = ["openrouter.ai"]

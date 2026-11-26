@@ -4,4 +4,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root/ui"
-exec npm run dev
+# A fresh machine starts with an empty node_modules; once it is up to date this
+# is a no-op of a second or two.
+npm install
+exec npm run dev -- --host "${MARENDING_DEV_HOST:-localhost}"

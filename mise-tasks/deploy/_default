@@ -6,15 +6,15 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root"
 # shellcheck source=/dev/null
 source "$root/mise-tasks/lib/env.sh"
+# shellcheck source=/dev/null
+source "$root/mise-tasks/lib/buildvm.sh"
 load_deploy_env
 
 host="${ACTA_HOST:-eos}"
 tag="$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo nogit)"
 image="localhost/marending:${tag}"
 
-command -v podman >/dev/null || die "podman not found"
 command -v zstd >/dev/null || die "zstd not found"
-podman info >/dev/null 2>&1 || die "podman machine is not running"
 
 # Acta's sensor secrets are optional here. Without them the container still
 # starts, the exporter logs that it is disabled, and the site keeps serving.
@@ -31,11 +31,18 @@ fi
 ssh "$host" 'test -f "$HOME/.config/containers/systemd/acta-net.network"' ||
     die "acta-net.network is not installed; run 'mise run deploy' in the acta checkout first"
 
+# The build runs in its own machine (Smolfile.build); everything that talks to
+# the server stays here, so no SSH key or agent ever enters a machine.
+buildvm_up
+trap buildvm_stop EXIT
+
 note "building ${image}"
-podman build -t "$image" -t localhost/marending:current .
+build_image "$image"
 
 note "shipping ${image} to ${host}"
-podman save "$image" | zstd -q -T0 | ssh "$host" 'zstd -q -d | podman load'
+in_buildvm podman save "$image" | zstd -q -T0 | ssh "$host" 'zstd -q -d | podman load'
+# Keep one tag so the layers stay cached, without a tag piling up per deploy.
+in_buildvm sh -c "podman tag '$image' localhost/marending:previous && podman rmi '$image'" >/dev/null
 ssh "$host" "podman tag ${image} localhost/marending:current"
 
 # Every non-secret setting the service understands, with the value this deploy
