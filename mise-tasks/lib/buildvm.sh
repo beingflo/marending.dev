@@ -1,9 +1,11 @@
-# Shared by the deploy tasks. Sourced, never executed (no executable bit, so
-# mise does not expose it as a task). Needs lib/env.sh sourced first.
+# Shared by the deploy and container tasks. Sourced, never executed (no
+# executable bit, so mise does not expose it as a task). Needs lib/env.sh
+# sourced first.
 #
-#   buildvm_up      create (if needed) and start the build machine
-#   in_buildvm      run a command in it, in /src (the repo, read-only)
-#   buildvm_stop    stop it; its disk, and so the layer cache, is kept
+#   buildvm_up         create (if needed) and start the build machine
+#   in_buildvm         run a command in it, in /src (the repo, read-only)
+#   in_buildvm_stream  same, with live output for long-running commands
+#   buildvm_stop       stop it; its disk, and so the layer cache, is kept
 #
 # The name is always passed explicitly: mise.toml points SMOLVM_MACHINE_NAME at
 # the dev machine, and the build must never run there.
@@ -11,6 +13,7 @@
 BUILDVM="${MARENDING_BUILD_MACHINE:-marending-build}"
 
 in_buildvm() { smolvm machine exec --name "$BUILDVM" -w /src -- "$@"; }
+in_buildvm_stream() { smolvm machine exec --stream --name "$BUILDVM" -w /src -- "$@"; }
 
 buildvm_up() {
     command -v smolvm >/dev/null || die "smolvm is not installed (brew install smol-machines/tap/smolvm)"
@@ -30,6 +33,5 @@ buildvm_stop() { smolvm machine stop --name "$BUILDVM" >/dev/null 2>&1 || true; 
 # --stream: exec buffers output until the command exits, which hides a minutes
 # long build. No TTY, so podman is told to print plain step output.
 build_image() {
-    smolvm machine exec --stream --name "$BUILDVM" -w /src -- \
-        podman build --network=host --progress=plain -t "$1" /src
+    in_buildvm_stream podman build --network=host --progress=plain -t "$1" /src
 }

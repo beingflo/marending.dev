@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
-#MISE description="Run the locally built image on 127.0.0.1:3000"
+#MISE description="Run the locally built image from the build machine on 127.0.0.1:3000"
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root"
 # shellcheck source=/dev/null
 source "$root/mise-tasks/lib/env.sh"
+# shellcheck source=/dev/null
+source "$root/mise-tasks/lib/buildvm.sh"
 
 image="${MARENDING_IMAGE:-localhost/marending:current}"
-host_port="${MARENDING_LOCAL_PORT:-3000}"
+# Smolfile.build publishes guest port 3000 on the Mac's loopback, so the
+# container has to use that port inside the build machine.
+host_port=3000
 # Local-only endpoint: the Acta dev server runs on the host without auth. This
 # is deliberately not read from .deploy.env, which holds the production name
 # `acta` (resolvable only on acta-net). Override with MARENDING_ACTA_URL or with
 # an extra podman argument after `--`, e.g. `-- -e ACTA_URL=http://...`.
 acta_url="${MARENDING_ACTA_URL:-http://host.containers.internal:8080}"
 
-command -v podman >/dev/null || die "podman not found"
-podman image exists "$image" || die "image ${image} not found; run: mise run deploy:build"
+buildvm_up
+trap buildvm_stop EXIT
+
+in_buildvm podman image exists "$image" || die "image ${image} not found; run: mise run deploy:build"
 
 args=(
     -e "ACTA_URL=${acta_url}"
@@ -40,7 +46,7 @@ for name in \
 done
 
 note "using unauthenticated Acta at ${acta_url}"
-note "serving at http://localhost:${host_port}"
-exec podman run --rm --name marending-local \
-    -p "127.0.0.1:${host_port}:3000" \
+note "serving at http://localhost:${host_port} from the build machine"
+in_buildvm_stream podman run --rm --name marending-local \
+    -p "${host_port}:3000" \
     "${args[@]}" "$@" "$image"

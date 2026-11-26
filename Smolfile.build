@@ -1,6 +1,8 @@
-# The machine `mise run deploy` builds the image in. It sees the repo read-only
-# and nothing else: no writable folders, no keys, no SSH agent, no ports. The
-# deploy task on the Mac streams the finished image out and does the SSH part.
+# The machine `mise run deploy` builds the image in and `mise run container:run`
+# runs it in. It sees the repo read-only and nothing else: no host writable
+# folders, no keys, no SSH agent. Deploy streams the finished image out and does
+# the SSH part on the Mac; the local container is reached through the one
+# published port below.
 #
 # Created on the first deploy. `mise run deploy:reset` deletes it, cache and
 # all; the next deploy starts clean.
@@ -16,6 +18,10 @@ volumes = [
   ".:/src:ro",
   "/var/lib/containers",
 ]
+
+# container:run binds the service here. smolvm publishes it on the Mac's
+# loopback only.
+ports = ["3000:3000"]
 
 [network]
 block_private = true
