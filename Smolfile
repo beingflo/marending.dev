@@ -18,9 +18,11 @@ volumes = [
   ".:/workspace",
   "./.git:/workspace/.git:ro",
   "./.jj:/workspace/.jj:ro",
+  "/private/tmp/shots:/shots:ro",
   # Dependency stores on the machine's own disk, so no Linux build lands on the Mac.
   "/workspace/ui/node_modules",
   "/workspace/service/target",
+  "/workspace/.pi/npm",
 ]
 
 ports = ["4321:4321"]
@@ -28,6 +30,7 @@ ports = ["4321:4321"]
 env = [
   "PATH=/root/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
   "MISE_TRUSTED_CONFIG_PATHS=/workspace",
+  "PI_IMAGE_TOOLS_RECENT_DIRS=/shots",
   # Astro only listens on loopback unless told otherwise; the published port
   # forwards to the machine's non-loopback interface.
   "MARENDING_DEV_HOST=0.0.0.0",
@@ -36,7 +39,7 @@ env = [
 init = [
   # python3 + cairo/pango/... are for node-canvas: v3.1.0 publishes no
   # linux-arm64 prebuild, so npm falls back to `node-gyp rebuild`.
-  "apt-get update -qq && apt-get install -yqq --no-install-recommends git curl ca-certificates build-essential pkg-config unzip xz-utils zstd ripgrep fish python3 libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev >/dev/null",
+  "apt-get update -qq && apt-get install -yqq --no-install-recommends build-essential ca-certificates curl fish git libcairo2-dev libgif-dev libjpeg-dev libpango1.0-dev librsvg2-dev pkg-config python3 ripgrep unzip xz-utils zstd >/dev/null",
   "git config --system --add safe.directory '*'",
   "curl -fsSL https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh",
   "mise use --global pi@latest",

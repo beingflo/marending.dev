@@ -41,7 +41,7 @@ else
     fi
 
     # The mount points have to exist before the machine binds its own disk there.
-    mkdir -p ui/node_modules service/target
+    mkdir -p ui/node_modules service/target .pi/npm /private/tmp/shots
 
     created=0
     if ! smolvm machine start --name "$name" 2>/dev/null; then
@@ -55,7 +55,7 @@ else
         # Volumes can arrive seeded from the Mac's directories; a new machine
         # gets empty ones, so nothing here is built from macOS artifacts. The
         # paths are mount points, so only their contents can go.
-        in_vm sh -c 'for d in ui/node_modules service/target; do find "$d" -mindepth 1 -delete; done'
+        in_vm sh -c 'for d in ui/node_modules service/target .pi/npm; do find "$d" -mindepth 1 -delete; done'
         # Pi's model setup. Skipped when the file holds a key itself: the point
         # of the credential binding is that the key never enters the machine.
         models="$HOME/.pi/agent/models.json"
