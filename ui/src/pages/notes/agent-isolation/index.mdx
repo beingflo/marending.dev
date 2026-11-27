@@ -50,7 +50,7 @@ attestation, artifact signing etc.
 
 ## Isolation mechanisms
 
-Now there are a couple of mechanisms I looked into for my use case:
+First let me outline the mechanisms I looked into:
 
 - OS process sandbox (seatbelt, bubblewrap)
 - Containers
@@ -58,15 +58,39 @@ Now there are a couple of mechanisms I looked into for my use case:
 - VM
 - Hardware boundary
 
-claude /sandbox doesn't block reads to .ssh
+As mentioned above, I've used [nono](https://nono.sh/) before. This tool uses seatbelt under the
+hood to restrict a process, e.g. that of an agent harness, from touching files you don't want it to.
+It's a neat idea but has limitations: While you could also wrap `npm`, it's clearly not intended to
+guard against supply chain attacks. Then it's a kernel feature, which makes it subject to a
+relatively large surface area of potential bugs. Not to mention that the underlying macOS feature
+has been deprecated since 2016 with no replacement in sight. Overall this is better than nothing but
+not good enough. Btw. Claude Code has a built-in sandbox that is also based on seatbelt on macOS,
+but it feels more like an alibi when things go wrong than a serious attempt to improve the
+situation.
+
+Containers are conceptually nicer. If you run an agent or a package manager inside a container you
+get a cleanly separated filesystem (unless you start mounting things). And even though
+`devcontainers` have been a thing for a while, their ergnonomics is still not all the way there. It
+feels like more of a tool to get reproducible dev environments than a security abstraction. Not to
+mention that you share the host kernel (unless you're on macOS), which gives it weaker isolation
+properties than a real VM.
+
+Then we get to the interesting part: MicroVMs and VMs. I think here we are in a nice spot where we
+have strong isolation, and a lot of flexibility to integrate them into our workflows. A significant
+downside are the resource requirements. We'll get more into this when I outline `lima` and `smolvm`
+below.
+
+Lastly we get to an approach that is probably the only thing that is workable in an enterprise
+setting: Just force the users into a VM somewhere and don't allow local development. I worked like
+that before and absolutely hated it, but that's because it was badly implemented. After
+experimenting with a bunch of things, I have a nagging feeling that this is where we will ultimately
+land.
+
+---
 
 Containers share host kernel -> more exposure
 
 Things to look at:
-
-- smolmachines
-- lima
-- firecracker / kata containers
 
 ## Further
 
