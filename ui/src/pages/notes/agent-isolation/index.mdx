@@ -131,4 +131,27 @@ it to the `init` step in the `Smolfile` and recreate it from scratch. That wipes
 the application inside, but that's fine. Then for production builds I have another clean machine
 that I only spin up briefly for that purpose.
 
+There are some annoyances with this setup:
+
+- Agent session transcripts would get wiped when i tear down a machine. So my VM management scripts
+  copy them out and restore them appropriately. Just a preference of mine to have them around to
+  resume etc.
+- Pi settings need to be kept in the repo as well and copied into the VM when provisioning. This
+  (among other things) does not make the current approach very usable for development teams. This is
+  very much a personal setup right now.
+
+But overall I'm happy to have peace of mind that my agents can only mess up a VM that is easily
+recreated now.
+
 ## Outlook
+
+I was hoping that whatever I find in this exploration would be applicable to my professional work as
+well, but I have to admit that the setup I came up with is too convoluted for a mixed team of
+developers to adopt. Or rather, I don't feel like getting everybody onboard and owning any issues
+with it.
+
+The more I think about this the more I come to the conclusion that the only way to have a secure
+setup in an enterprise environment is to go full remote. Have every developer maintain a set of
+provisioning scripts to set up a VM exactly to their liking, then have a cloud-based hypervisor
+platform where VMs are provisisioned as people need them. And then just forbid local development
+alltogether. That would solve a whole bunch of security issues.
