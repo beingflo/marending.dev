@@ -9,44 +9,42 @@ draft: true
 
 Software developers are very eager to share code in the form of open source libraries, frameworks,
 runtimes etc. This is an incredibly positive aspect of this industry. Imagine a world where all
-products of intellectual work were as freely available as software is. Then, people started
+products of intellectual work were as freely available as software is. Then people started
 targeting shared libraries for nefarious purposes. Now we have an industry that is used to
-installing and running free code liberally, but that code should not be trusted anymore. At least
-once
+installing and running free code liberally, but that code should not be trusted anymore. Ever since
 [Shai Hulud](https://krebsonsecurity.com/2025/09/self-replicating-worm-hits-180-software-packages/)
-hit, it's on everyone's mind. Yet, everyone is expecting package managers and language tooling to
-take care of it, little real reflection is happening in the mindset of software engineers on
-changing their attitudes and workflows. I found myself in the same situation. My only reaction was
-to [move sensitive credentials off disk into a password manager](/notes/keys-in-pm/).
+hit, it's been on everyone's mind. Yet everyone expects package managers and language tooling to
+take care of it, and there's little real reflection among software engineers about changing their
+attitudes and workflows. I found myself in the same situation. My only reaction was to
+[move sensitive credentials off disk into a password manager](/notes/keys-in-pm/).
 
 Then I started using AI agents extensively. I went through the usual rollercoaster: First, I
-hand-approved every command the LLM wanted to run. Then with more experience came more trust, and I
-started skimming commands. As models got more and more capable of long-horizon tasks, the need for a
-more hands-off workflow arose. I briefly looked around and found a convenient and light-weight
-sandboxing mechanism in [nono](https://nono.sh/). It uses Seatbelt on macOS to restrict the agent
-process' access to files and network. That was proving to be annoying at times, so I stopped using
-it without replacement. The frontier models were starting to drop less and less production
-databases, so my vigilance lapsed.
+hand-approved every command the LLM wanted to run. Then more experience brought more trust, and I
+started skimming commands. As models got better at long-horizon tasks, I wanted a more hands-off
+workflow. I briefly looked around and found a convenient and light-weight sandboxing mechanism in
+[nono](https://nono.sh/). It uses Seatbelt on macOS to restrict the agent process' access to files
+and network. It proved annoying at times, so I stopped using it and never replaced it. The frontier
+models were dropping fewer and fewer production databases, so my vigilance lapsed.
 
-That brings us to today: I've been rawdogging LLMs for months now, locking my worries away in the
-back of my mind. But enough is enough, it's time to jail the clankers. And to be clear, as our
-imagination of AI turns from utopia to dystopia, my concerns are changing. With models rapidly
-improving, I worry less about accidental exposure or mistakes anymore. Instead, I now expect
-malicious content poisoning or tricking agents into exfiltrating sensitive content from my machine.
+That brings us to today: I've been rawdogging LLMs for months now, with my worries pushed to the
+back of my mind. But enough is enough, it's time to jail the clankers. And to be clear, as the
+narrative around AI turns from utopia to dystopia, my concerns are changing. With models rapidly
+improving, I no longer worry much about accidental exposure or mistakes. Instead, I now expect
+malicious content to poison an agent or trick it into exfiltrating sensitive data from my machine.
 
 ## Threats
 
-As I ponder the rogue agent scenario, it becomes clear that there is large overlap with traditional
-supply chain attacks. Ultimately I need to create an environment where untrusted code, be that an
-npm dependency or an agent harness driven by a clanker, can do its worst. Naturally, it's important
-to note that my threat model here just aims to protect my local machine. I don't want my personal
-data leaking into the context of an LLM or my active browser sessions (via Firefox's sqlite file on
-disk) exfiltrated by a subverted npm dependency.
+When I think through the rogue agent scenario, I see a lot of overlap with traditional supply
+chain attacks. Ultimately I need an environment where untrusted code, be that an npm dependency or
+an agent harness driven by a clanker, can do its worst. To be clear, my threat model here is only
+about protecting my local machine. I don't want my personal data leaking into an LLM's context, or
+a subverted npm dependency exfiltrating my active browser sessions (via Firefox's sqlite file on
+disk).
 
-In this model, there is still the possibility of an npm runtime library using my users as Bitcoin
-miners or an agent injecting a deliberate auth backdoor to be exploited by the NSA later. Those are
-separate problems that go further than what I want to do here. Similarly, I'm not considering build
-attestation, artifact signing etc.
+In this model, an npm runtime library could still turn my users into Bitcoin miners, or an agent
+could inject a deliberate auth backdoor for the NSA to exploit later. Those are separate problems
+that go beyond what I want to cover here. Similarly, I'm not considering build attestation,
+artifact signing etc.
 
 ## Isolation mechanisms
 
@@ -58,105 +56,99 @@ First let me outline the mechanisms I looked into:
 - VM
 - Hardware boundary
 
-As mentioned above, I've used [nono](https://nono.sh/) before. This tool uses seatbelt under the
-hood to restrict a process, e.g. that of an agent harness, from touching files you don't want it to.
-It's a neat idea but has limitations: While you could also wrap `npm`, it's clearly not intended to
-guard against supply chain attacks. Then it's a kernel feature, which makes it subject to a
-relatively large surface area of potential bugs. Not to mention that the underlying macOS feature
-has been deprecated since 2016 with no replacement in sight. Overall this is better than nothing but
-not good enough. Btw. Claude Code has a built-in sandbox that is also based on seatbelt on macOS,
-but it feels more like an alibi when things go wrong than a serious attempt to improve the
-situation.
+As mentioned above, I've used [nono](https://nono.sh/) before. It uses Seatbelt under the hood to
+keep a process (say, an agent harness) from touching files you don't want it to. It's a neat idea
+but has limitations: while you could also wrap `npm`, nono clearly isn't intended to guard against
+supply chain attacks. On top of that, Seatbelt is a kernel feature, so it has a fairly large bug
+surface. Not to mention that the underlying macOS feature has been deprecated since 2016 with no
+replacement in sight. Overall it's better than nothing but not good enough. Btw. Claude Code has a
+built-in sandbox that is also based on Seatbelt on macOS, but it feels more like an alibi when
+things go wrong than a serious attempt to improve the situation.
 
 Containers are conceptually nicer. If you run an agent or a package manager inside a container you
 get a cleanly separated filesystem (unless you start mounting things). And even though
-`devcontainers` have been a thing for a while, their ergonomics is still not all the way there. It
-feels like more of a tool to get reproducible dev environments than a security abstraction. Not to
+`devcontainers` have been a thing for a while, the ergonomics still aren't all the way there. It
+feels more like a tool for reproducible dev environments than a security abstraction. Not to
 mention that you share the host kernel (unless you're on macOS), which gives it weaker isolation
 properties than a real VM.
 
-Then we get to the interesting part: MicroVMs and VMs. I think here we are in a nice spot where we
-have strong isolation, and a lot of flexibility to integrate them into our workflows. A significant
-downside is the resource requirements. We'll get more into this when I outline `lima` and `smolvm`
-below.
+Then we get to the interesting part: MicroVMs and VMs. Here I think we're in a nice spot, with
+strong isolation and a lot of flexibility to integrate them into our workflows. The significant
+downside is the resource requirements. We'll get into that when I outline `lima` and `smolvm` below.
 
-Lastly we get to an approach that is probably the only thing that is workable in an enterprise
-setting: Just force the users into a VM somewhere and don't allow local development. I worked like
-that before and absolutely hated it, but that's because it was badly implemented. After
-experimenting with a bunch of things, I have a nagging feeling that this is where we will ultimately
-all have to end up.
+Lastly we get to an approach that's probably the only workable one in an enterprise setting: just
+force users into a VM somewhere and don't allow local development. I've worked like that before and
+absolutely hated it, but that's because it was badly implemented. After experimenting with a bunch
+of things, I have a nagging feeling this is where we'll all end up eventually.
 
 ### Lima
 
-The first approach I pursued was a Lima VM that I would work inside of completely. All my repos
-would be checked out inside, my terminals would autoconnect to the VM via SSH, my editor would also
-connect via SSH and still allow local viewing and editing of files.
+The first approach I pursued was a Lima VM that I would work inside entirely. All my repos would be
+checked out inside, my terminals would autoconnect to the VM via SSH, and my editor would connect
+via SSH too while still allowing local viewing and editing of files.
 
-This approach forced me to have one VM for all my projects, as the memory requirements to have VMs
-running per project were just too much. Lima statically allocates memory and can't release unused
-memory to the host on macOS. So I'd need a repo that contains setup scripts to provision this VM
-with all required toolchains etc. for all my projects. I don't really like this kind of coupling,
-I'd much prefer each repo to bring their dependencies and tooling along.
+That forced me into one VM for all my projects, since running a VM per project needed more memory
+than I wanted to give up. Lima statically allocates memory and can't release unused memory back to
+the host on macOS. So I'd need a repo with setup scripts to provision this one VM with the
+toolchains for all my projects. I don't really like that coupling; I'd much prefer each repo to
+bring its own dependencies and tooling along.
 
-So this left me in a pickle. One combined, long-lived VM for all my projects or keep looking for
+So this left me in a pickle: one combined, long-lived VM for all my projects, or keep looking for
 other solutions.
 
 ### smolvm
 
-Enter smolvm: Unlike lima, smolvm supports elastic memory via virtio balloon. This combined with
-faster startup times makes per-project VMs viable. But unlike Lima VMs, smolvm machines are designed
-to be ephemeral microVMs and so don't bring along an OpenSSH installation. So the traditional
-workflow with SSH is not intended. Instead of working around that by shoving SSH in there, I decided
-to rethink my approach and landed on a pretty nice workflow.
+Enter smolvm: unlike Lima, smolvm supports elastic memory via virtio balloon. Combined with faster
+startup times, that makes per-project VMs viable. But unlike Lima VMs, smolvm machines are designed
+to be ephemeral microVMs and so don't come with an OpenSSH installation. That means the traditional
+SSH workflow isn't on the table. Instead of working around that by shoving SSH in there, I decided
+to rethink my approach, and landed on a pretty nice workflow.
 
-I now wrap common commands in a repo with a [`mise`](https://mise.jdx.dev/) shell alias to execute
-them within the VM. That is to say a repo contains a `mise.toml` that contains, among other things,
-this snippet:
+In each repo, I now wrap common commands in a [`mise`](https://mise.jdx.dev/) shell alias that runs
+them inside the VM. Concretely, the repo's `mise.toml` contains, among other things, this snippet:
 
 ```toml
 [shell_alias]
 m = "smolvm machine exec -it -w /workspace -- mise run"
 ```
 
-This means when I want to execute a [mise task](https://mise.jdx.dev/tasks/) on the host, I just run
-`mise run dev` for instance to start a dev server. To run it inside the VM, I just type `m dev`
-instead. Similarly, I set up a `pi` task that now lets me run `m pi` to start a
-[pi](https://pi.dev/) chat inside the VM. The workspace is mounted into the VM, which means I can
-continue to edit files, run `jj` commands etc. locally.
+So when I want to run a [mise task](https://mise.jdx.dev/tasks/) on the host, say `mise run dev` to
+start a dev server, I just run it as usual. To run it inside the VM, I type `m dev` instead.
+Similarly, I set up a `pi` task so that `m pi` starts a [pi](https://pi.dev/) chat inside the VM.
+The workspace is mounted into the VM, which means I can keep editing files, running `jj` commands
+etc. locally.
 
 I have a couple of tasks like `vm:up`, `vm:down` etc. to manage the lifecycle of the VM. In general
-I intend those machines to be semi long-lived. When I'm working normally I can just keep them
-running, or stop them temporarily to save some memory. When I need a new toolchain in the VM I add
-it to the `init` step in the `Smolfile` and recreate it from scratch. That wipes build caches for
-the application inside, but that's fine. Then for production builds I have another clean machine
-that I only spin up briefly for that purpose.
+I intend those machines to be semi-long-lived. When I'm working normally I can just keep them
+running, or stop them temporarily to save some memory. When I need a new toolchain in the VM, I add
+it to the `init` step in the `Smolfile` and recreate the machine from scratch. That wipes the app's
+build caches inside the VM, but that's fine. For production builds I have a separate clean machine
+that I only spin up briefly.
 
 There are some annoyances with this setup:
 
-- Agent session transcripts would get wiped when I tear down a machine. So my VM management scripts
-  copy them out and restore them appropriately. Just a preference of mine to have them around to
-  resume etc.
-- Pi settings need to be kept in the repo as well and copied into the VM when provisioning. This
-  (among other things) does not make the current approach very usable for development teams. This is
-  very much a personal setup right now.
+- Agent session transcripts get wiped when I tear down a machine, so my VM management scripts copy
+  them out and restore them. Just a preference of mine to have them around to resume etc.
+- Pi settings need to be kept in the repo as well and copied into the VM when provisioning. That
+  (among other things) makes this approach pretty unusable for development teams. This is very much
+  a personal setup right now.
 
-But overall I'm happy to have peace of mind that my agents can only mess up a VM that is easily
-recreated now.
+But overall I'm happy to have peace of mind: my agents can only mess up a VM that's easy to
+recreate.
 
 If you want to see the whole setup in action, look at the
 [repo of this website](https://github.com/beingflo/marending.dev).
 
 ## Outlook
 
-I was hoping that whatever I find in this exploration would be applicable to my professional work as
-well, but I have to admit that the setup I came up with is too convoluted for a mixed team of
-developers to adopt. Or rather, I don't feel like getting everybody onboard and owning any issues
-with it.
+I was hoping whatever I found in this exploration would apply to my professional work as well, but
+I have to admit the setup is too convoluted for a mixed team of developers to adopt. Or rather, I
+don't feel like getting everybody onboard and then owning every issue that comes with it.
 
-The more I think about this the more I come to the conclusion that the only way to have a secure
-setup in an enterprise environment is to go full remote. Have every developer maintain a set of
-provisioning scripts to set up a VM exactly to their liking, then have a cloud-based hypervisor
-platform where VMs are provisioned as people need them. And then just forbid local development
-altogether. That would solve a whole bunch of security issues.
+The more I think about it, the more convinced I am that the only way to have a secure setup in an
+enterprise environment is to go full remote. Every developer maintains provisioning scripts that
+set up a VM exactly to their liking, and a cloud-based hypervisor platform spins those VMs up as
+people need them. And then just forbid local development altogether. That would solve a whole bunch
+of security issues.
 
-Maybe I should put another Linux box in my cupboard just for this, now that I think about it.
+Maybe I should put another Linux box in my closet just for this, now that I think about it.
