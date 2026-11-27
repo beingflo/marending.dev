@@ -7,7 +7,7 @@ layout: 'src/layouts/NoteLayout.astro'
 draft: false
 ---
 
-Software developers are very eager to share code in the form of open source libraries, frameworks,
+Software developers are very eager to share code in the form of open-source libraries, frameworks,
 runtimes etc. This is an incredibly positive aspect of this industry. Imagine a world where all
 products of intellectual work were as freely available as software is. Then people started targeting
 shared libraries for nefarious purposes. Now we have an industry that is used to installing and
@@ -21,8 +21,8 @@ attitudes and workflows. I found myself in the same situation. My only reaction 
 Then I started using AI agents extensively. I went through the usual rollercoaster: First, I
 hand-approved every command the LLM wanted to run. Then more experience brought more trust, and I
 started skimming commands. As models got better at long-horizon tasks, I wanted a more hands-off
-workflow. I briefly looked around and found a convenient and light-weight sandboxing mechanism in
-[nono](https://nono.sh/). It uses Seatbelt on macOS to restrict the agent process' access to files
+workflow. I briefly looked around and found a convenient and lightweight sandboxing mechanism in
+[nono](https://nono.sh/). It uses Seatbelt on macOS to restrict the agent process's access to files
 and network. It proved annoying at times, so I stopped using it and never replaced it. The frontier
 models were dropping fewer and fewer production databases, so my vigilance lapsed.
 
@@ -59,10 +59,10 @@ First let me outline the mechanisms I looked into:
 As mentioned above, I've used [nono](https://nono.sh/) before. It uses Seatbelt under the hood to
 keep a process (say, an agent harness) from touching files you don't want it to. It's a neat idea
 but has limitations: Seatbelt is a kernel feature, so it has a fairly large bug surface. Not to
-mention that the API nono uses was deprecated in 10.8 (the `sandbox-exec` CLI since 2016), with no
-supported replacement for arbitrary processes. Overall it's better than nothing but not good enough.
-Btw. Claude Code has a built-in sandbox that is also based on Seatbelt on macOS, but it feels more
-like an alibi when things go wrong than a serious attempt to improve the situation.
+mention that the API nono uses was deprecated in macOS 10.8 (the `sandbox-exec` CLI since 2016),
+with no supported replacement for arbitrary processes. Overall it's better than nothing but not good
+enough. By the way, Claude Code has a built-in sandbox that is also based on Seatbelt on macOS, but
+it feels more like an alibi when things go wrong than a serious attempt to improve the situation.
 
 Containers are conceptually nicer. If you run an agent or a package manager inside a container you
 get a cleanly separated filesystem (unless you start mounting things). And even though
