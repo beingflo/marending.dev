@@ -84,29 +84,51 @@ Lastly we get to an approach that is probably the only thing that is workable in
 setting: Just force the users into a VM somewhere and don't allow local development. I worked like
 that before and absolutely hated it, but that's because it was badly implemented. After
 experimenting with a bunch of things, I have a nagging feeling that this is where we will ultimately
-land.
+all have to end up.
 
----
+### Lima
 
-Containers share host kernel -> more exposure
+The first approach I pursued was a Lima VM that I would work inside of completely. All my repos
+would be checked out inside, my terminals would autoconnect to the VM via SSH, my editor would also
+connect via SSH and still allow local viewing and editing of files.
 
-Things to look at:
+This approaches forced me to have one VM for all my projects, as the memory requirements to have VMs
+running per project was just to much. Lima statically allocates memory and can't release unused
+memory to the host on macOS. So I'd need a repo that contains setup scripts to provision this VM
+with all required toolchains etc. for all my projects. I don't really like this kind of coupling,
+I'd much prefer each repo to bring their dependencies and tooling along.
 
-## Further
+So this left me in a pickle. One combined, long-lived VM for all my projects or keep looking for
+other solutions.
 
-- reproducible builds
-- pin lockfiles
-- dependency cooldown
-- keep some data local like agent chats for later lookup
-- shell history
-- Mount only source files and keep git outside?
+### smolvm
 
----
+Enter smolvm: Unlike lima, smolvm supports elastic memory via viritio balloon. This combined with
+faster startup time make per-project VMs viable. But unlike Lima VMs, smolvm machines are designed
+to be ephemeral microVMs and so don't bring along an OpenSSH installation. So the traditional
+workflow with SSH is not intended. Instead of working around that by shoving SSH in there, I decided
+to rethink my approach and landed on a pretty nice workflow.
 
-## Things to decide:
+I now wrap common commands in a repo with a [`mise`](https://mise.jdx.dev/) shell alias to execute
+them within the VM. That is to say a repo contains a `mise.toml` that contains, among other things,
+this snippet:
 
-- Repository inside / outside isolation
-- Secrets inside isolation / injected in proxy
-- Networking default-deny or open
-- Ephemeral vs long-lived
-- Project specific vs general
+```toml
+[shell_alias]
+m = "smolvm machine exec -it -w /workspace -- mise run"
+```
+
+This means when I want to execute a [mise task](https://mise.jdx.dev/tasks/) on the host, I just run
+`mise run dev` for instance to start a dev server. To run it inside the VM, I just type `m dev`
+instead. Similarly, I set up a `pi` tasks, that allows me now to run `m pi` to start a
+[pi](https://pi.dev/) chat inside the VM. The workspace is mounted into the VM, which means I can
+continue to edit files, run `jj` commands etc. locally.
+
+I have a couple of tasks like `vm:up`, `vm:down` etc. to manage the lifecycle of the VM. In general
+I intend those machines to be semi long-lived. When I'm working normally I can just keep them
+running, or stop them temporarily to save some memory. When I need a new toolchain in the VM I add
+it to the `init` step in the `Smolfile` and recreate it from scratch. That wipes build chaches for
+the application inside, but that's fine. Then for production builds I have another clean machine
+that I only spin up briefly for that purpose.
+
+## Outlook
