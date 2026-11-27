@@ -14,7 +14,7 @@ targeting shared libraries for nefarious purposes. Now we have an industry that 
 installing and running free code liberally, but that code should not be trusted anymore. At least
 once
 [Shai Hulud](https://krebsonsecurity.com/2025/09/self-replicating-worm-hits-180-software-packages/)
-hit, it's on everyones mind. Yet, everyone is expecting package managers and language tooling to
+hit, it's on everyone's mind. Yet, everyone is expecting package managers and language tooling to
 take care of it, little real reflection is happening in the mindset of software engineers on
 changing their attitudes and workflows. I found myself in the same situation. My only reaction was
 to [move sensitive credentials off disk into a password manager](/notes/keys-in-pm/).
@@ -30,7 +30,7 @@ databases, so my vigilance lapsed.
 
 That brings us to today: I've been rawdogging LLMs for months now, locking my worries away in the
 back of my mind. But enough is enough, it's time to jail the clankers. And to be clear, as our
-imagination of AI turns from utopia to distopia, my concerns are changing. With models rapidly
+imagination of AI turns from utopia to dystopia, my concerns are changing. With models rapidly
 improving, I worry less about accidental exposure or mistakes anymore. Instead, I now expect
 malicious content poisoning or tricking agents into exfiltrating sensitive content from my machine.
 
@@ -45,14 +45,14 @@ disk) exfiltrated by a subverted npm dependency.
 
 In this model, there is still the possibility of an npm runtime library using my users as Bitcoin
 miners or an agent injecting a deliberate auth backdoor to be exploited by the NSA later. Those are
-seperate problems that go further than what I want to do here. Similarly, I'm not considering build
+separate problems that go further than what I want to do here. Similarly, I'm not considering build
 attestation, artifact signing etc.
 
 ## Isolation mechanisms
 
 First let me outline the mechanisms I looked into:
 
-- OS process sandbox (seatbelt, bubblewrap)
+- OS process sandbox (Seatbelt, bubblewrap)
 - Containers
 - MicroVM
 - VM
@@ -70,14 +70,14 @@ situation.
 
 Containers are conceptually nicer. If you run an agent or a package manager inside a container you
 get a cleanly separated filesystem (unless you start mounting things). And even though
-`devcontainers` have been a thing for a while, their ergnonomics is still not all the way there. It
+`devcontainers` have been a thing for a while, their ergonomics is still not all the way there. It
 feels like more of a tool to get reproducible dev environments than a security abstraction. Not to
 mention that you share the host kernel (unless you're on macOS), which gives it weaker isolation
 properties than a real VM.
 
 Then we get to the interesting part: MicroVMs and VMs. I think here we are in a nice spot where we
 have strong isolation, and a lot of flexibility to integrate them into our workflows. A significant
-downside are the resource requirements. We'll get more into this when I outline `lima` and `smolvm`
+downside is the resource requirements. We'll get more into this when I outline `lima` and `smolvm`
 below.
 
 Lastly we get to an approach that is probably the only thing that is workable in an enterprise
@@ -92,8 +92,8 @@ The first approach I pursued was a Lima VM that I would work inside of completel
 would be checked out inside, my terminals would autoconnect to the VM via SSH, my editor would also
 connect via SSH and still allow local viewing and editing of files.
 
-This approaches forced me to have one VM for all my projects, as the memory requirements to have VMs
-running per project was just to much. Lima statically allocates memory and can't release unused
+This approach forced me to have one VM for all my projects, as the memory requirements to have VMs
+running per project were just too much. Lima statically allocates memory and can't release unused
 memory to the host on macOS. So I'd need a repo that contains setup scripts to provision this VM
 with all required toolchains etc. for all my projects. I don't really like this kind of coupling,
 I'd much prefer each repo to bring their dependencies and tooling along.
@@ -103,8 +103,8 @@ other solutions.
 
 ### smolvm
 
-Enter smolvm: Unlike lima, smolvm supports elastic memory via viritio balloon. This combined with
-faster startup time make per-project VMs viable. But unlike Lima VMs, smolvm machines are designed
+Enter smolvm: Unlike lima, smolvm supports elastic memory via virtio balloon. This combined with
+faster startup times makes per-project VMs viable. But unlike Lima VMs, smolvm machines are designed
 to be ephemeral microVMs and so don't bring along an OpenSSH installation. So the traditional
 workflow with SSH is not intended. Instead of working around that by shoving SSH in there, I decided
 to rethink my approach and landed on a pretty nice workflow.
@@ -120,20 +120,20 @@ m = "smolvm machine exec -it -w /workspace -- mise run"
 
 This means when I want to execute a [mise task](https://mise.jdx.dev/tasks/) on the host, I just run
 `mise run dev` for instance to start a dev server. To run it inside the VM, I just type `m dev`
-instead. Similarly, I set up a `pi` tasks, that allows me now to run `m pi` to start a
+instead. Similarly, I set up a `pi` task that now lets me run `m pi` to start a
 [pi](https://pi.dev/) chat inside the VM. The workspace is mounted into the VM, which means I can
 continue to edit files, run `jj` commands etc. locally.
 
 I have a couple of tasks like `vm:up`, `vm:down` etc. to manage the lifecycle of the VM. In general
 I intend those machines to be semi long-lived. When I'm working normally I can just keep them
 running, or stop them temporarily to save some memory. When I need a new toolchain in the VM I add
-it to the `init` step in the `Smolfile` and recreate it from scratch. That wipes build chaches for
+it to the `init` step in the `Smolfile` and recreate it from scratch. That wipes build caches for
 the application inside, but that's fine. Then for production builds I have another clean machine
 that I only spin up briefly for that purpose.
 
 There are some annoyances with this setup:
 
-- Agent session transcripts would get wiped when i tear down a machine. So my VM management scripts
+- Agent session transcripts would get wiped when I tear down a machine. So my VM management scripts
   copy them out and restore them appropriately. Just a preference of mine to have them around to
   resume etc.
 - Pi settings need to be kept in the repo as well and copied into the VM when provisioning. This
@@ -156,7 +156,7 @@ with it.
 The more I think about this the more I come to the conclusion that the only way to have a secure
 setup in an enterprise environment is to go full remote. Have every developer maintain a set of
 provisioning scripts to set up a VM exactly to their liking, then have a cloud-based hypervisor
-platform where VMs are provisisioned as people need them. And then just forbid local development
-alltogether. That would solve a whole bunch of security issues.
+platform where VMs are provisioned as people need them. And then just forbid local development
+altogether. That would solve a whole bunch of security issues.
 
-Maybe I should put another linux box in my cupboard just for this, now that I think about it.
+Maybe I should put another Linux box in my cupboard just for this, now that I think about it.
