@@ -44,6 +44,7 @@ const notes = [
   "/notes/asahi-benchmarks/",
   "/notes/pmtiles/",
   "/notes/acta/",
+  "/notes/agent-isolation/",
 ];
 
 test.describe("Visual regression", () => {
