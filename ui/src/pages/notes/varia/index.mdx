@@ -9,37 +9,62 @@ draft: true
 
 I love writing things down and rediscovering them later. I also love writing lists and checking off
 items one by one. I sometimes wonder if it's just the aesthetics of productivity that is so
-appealing to me. But I don't think so. I enjoy being structured and reliable. But I'm forgetful
-enough that I need _some_ system to remember tasks, jot down what's being discussed in a meeting or
-just record the one-liner to find the process hogging a port. Otherwise I'm lost.
+appealing to me. But I don't think so. The concept of categorizing information and storing it away
+for later is just so appealing to me, it really tickles my brain in all the right spots. So
+naturally, since I've started building side-projects, I've been coming back to note and todo apps.
 
-Naturally, ever since I've started building side-projects, I keep coming back to note and todo apps.
-You'll find the full history to my obsession in
-[this note on my previous notebook](/notes/fieldnotes),
-[this one about the todo app](/notes/rest-quest) and
-[this one about my lab journal app](/notes/jour).
+## Motivation
 
-In the last note, there is this beautiful piece of foreshadowing:
+Now before we get into this new thing I built, let me describe what I've been using before, as that
+nicely illustrates where most of the features here come from. For long form and peristent notes, I
+used [fieldnotes](/notes/fieldnotes). The neat thing about it is the minimalistic aesthetic and it's
+end-to-end encryption.
+
+Then for todo lists, I built [rest.quest](/notes/rest-quest). It's surface for interaction is so
+small it's barely there, but what it excels at is getting out of your way. I purpose built this to
+reduce friction as much as possible.
+
+Then, a bit later, I was missing a way to write one-off thoughts. Just quick ideas or simple
+one-liners that felt important enough to keep around but didn't warrant a spot as a permanent
+_note_. So I built [jour](/notes/jour), an equally simple and minimialist lab journal web app.
+
+And thus the holy trifecta was complete. I was happy for a while, truly! But then the nagging
+feeling in the back of my mind started again. In particular I didn't enjoy how a _thought_ had to
+choose between living in fieldnotes or jour based on it's ... permanence? whether it had a title? It
+felt disjointed, the concept didn't click in my brain. When I wrote the project report on jour I had
+this disharmony present and wrote this beautiful piece of foreshadowing:
 
 > In classical me fashion, one option in the room is to build an integrated application that allows
 > bringing all this data together.
 
-And here we are. I've built a knowledge base incorporating everything I learned by building and
-using all its predecessors.
+And so here we are. I've learned from all that came before it and created the knowledge management
+system to rule them all: [varia](https://varia.page)! (until I have other plans, that is)
 
 ## Features
 
+### Concepts
+
+- local first
+- append only
+- encrypted
+- everything is a note
+
 ### Editor
 
-- vim mode
-- relative dates
-- tag completion
+First arguably the most important point of interaction to a notebook: the editor. Unlike fieldnotes,
+which had a full WYSIWYG rich text editor, I went with a simpler pattern here. Varia does highlight
+some markdown features to indicate titles, code blocks etc. and it auto-enumerates lists. But by and
+large it's still a plaintext experience.
 
 ![Varia welcome screen](./welcome.png)
 
 ![Varia example note](./example.png)
 
 ![Minimal Varia editor](./minimal.png)
+
+- vim mode
+- relative dates
+- tag completion
 
 ![Varia note list](./list.png)
 
