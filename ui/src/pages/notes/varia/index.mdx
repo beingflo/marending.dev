@@ -141,11 +141,32 @@ To indicate that a global autotag is active, I have this chip on the left side.
 
 ![Writing automatic tags in Varia](./autotag-write.png)
 
+Now, I mentioned that tags are a powerful feature, let's get into that. Something I missed in a my
+previous productivity tools was a way to resurface a note or todo item at a particular point in
+time. Instead, I'd add a calendar entry for very small things. Now I've remedied the situation: Tags
+of a particular date format like `#2026-12-21` are treated like normal tags, but also considered for
+surfacing in a box in the bottom left of the screen.
+
 ![Varia reminder](./reminder.png)
 
-- relative dates
-- reminders
-- inbox
+Whenever a note carries a "date-tag" where the date is in the past, it's shown in this box until I
+remove that tag from the note. I find that super convenient. For instance I'd be writing up some
+meeting notes where we discuss that we have to revisit something in the future to check if some
+blocker is now gone. I just tag that note with a date, and I'll have a reminder at that point in the
+future. Note that there is no push notification or anything here, I only see this box when I'm using
+varia. As I use it pretty much every day anyway and the things I use this functionality for are
+typically not super urgent matters, that works just fine for me. I added some special syntax for
+relative dates, too. Typing e.g. `#2w` autoexpands to an abosolute date two weeks from today upon
+saving it.
+
+I know I've hit a nerve with a feature when it proves useful in unexpected ways. I had a concept for
+an inbox on my "Varia ideas" list, but I struggled to find a clean UX pattern that doesn't bloat the
+application. But once I had these reminders implemented I realized that I can just tag a note with
+`#0d` and it pops up in the bottom left corner and _this_ is my inbox. I've even added a special
+`Save` button in the mobile side bar (visible above) that automates this. It's especially on mobile
+that I quickly jot something down but want to flesh out the thought on a real keyboard. So now I can
+do that, hit that "Save to inbox" button that appends `#{today}` and saves and I'll have it ready
+for refinement without getting lost.
 
 ![Varia dashboard](./dashboard.png)
 
