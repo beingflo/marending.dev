@@ -40,33 +40,48 @@ this disharmony present and wrote this beautiful piece of foreshadowing:
 And so here we are. I've learned from all that came before it and created the knowledge management
 system to rule them all: [varia](https://varia.page)! (until I have other plans, that is)
 
+## Concepts
+
+With fieldnotes, I would occasionally have a situation where I'd want to look something up but
+didn't have an internet connection, or in one particular case, my server was down. So it was clear
+that varia would have to be local-first, i.e., a full copy of all my notes is available offline. To
+make sure a server compromise wouldn't be the catastrophic, I also wanted to maintain end-to-end
+encryption on the client.
+
+Then, as a marked improvement over fieldnotes, I wanted full version history of my notes, not just
+the latest snapshot.
+
 ## Features
-
-### Concepts
-
-- local first
-- append only
-- encrypted
-- everything is a note
 
 ### Editor
 
-First arguably the most important point of interaction to a notebook: the editor. Unlike fieldnotes,
-which had a full WYSIWYG rich text editor, I went with a simpler pattern here. Varia does highlight
-some markdown features to indicate titles, code blocks etc. and it auto-enumerates lists. But by and
-large it's still a plaintext experience.
+First arguably the most important point of interaction to a notebook: the editor.
 
 ![Varia welcome screen](./welcome.png)
 
+The default view when visiting [varia](https://varia.page) for the first time shows an introductory
+note. The side panel on the right is on by default but configurable in settings. I built this mostly
+for mobile, on desktop I navigate exclusively by shortcuts. In the bottom left is the creation date
+of the visible note.
+
 ![Varia example note](./example.png)
+
+Unlike fieldnotes, which had a full WYSIWYG rich text editor, I went with a simpler pattern here.
+Varia does highlight some markdown features to indicate titles, code blocks etc. and it
+auto-enumerates lists. But by and large it's still a plaintext experience.
 
 ![Minimal Varia editor](./minimal.png)
 
-- vim mode
-- relative dates
-- tag completion
+On a new note, the UI is as distraction free as possible. A feature I thought I needed until I built
+it and ended up not using is vim-mode. Now it's just a toggle in settings in case I warm up to it
+again.
 
 ![Varia note list](./list.png)
+
+Apart from the markdown-style `- [ ]` checkboxes, varia also supports actual todo items attached to
+any note. They behave differently in that checking them off hides them, until they are made visible
+via shortcut. They can be arbitrarily nested. Items are themselves notes which can contain arbitrary
+content, they just show their first line when viewed by the parent note they are attached to.
 
 <div class="mx-auto w-1/2">![Varia mobile editor](./mobile.jpeg)</div>
 
@@ -74,9 +89,13 @@ large it's still a plaintext experience.
 
 ![Varia help](./help.png)
 
+![Varia history](./history.png)
+
 ### Tags
 
 - auto tag
+- relative dates
+- tag completion
 
 ![Varia nested tags](./nested.png)
 
@@ -94,11 +113,16 @@ large it's still a plaintext experience.
 
 ![Varia dashboard](./dashboard.png)
 
+![Varia debug](./debug.png)
+
+![Varia activity](./activity.png)
+
 ## Implementation
 
 The joy of simple concepts
 
-notes / ops
+- append only
+- everything is a note
 
 ![Varia export](./export.png)
 
