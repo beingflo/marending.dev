@@ -81,6 +81,8 @@ any note. They behave differently in that checking them off hides them, until th
 via shortcut. They can be arbitrarily nested. Items are themselves notes which can contain arbitrary
 content, they just show their first line when viewed by the parent note they are attached to.
 
+![Varia nested](./nested.png)
+
 ![Varia search](./search.png)
 
 Varia, unlike fieldnotes, supports full-text search through all notes thanks to the full local
@@ -96,32 +98,54 @@ collaborative editing is not a feature I need.
 
 ![Varia help](./help.png)
 
+![Varia export](./export.png)
+
 Then there is a settings page with an overview of shortcuts, some UI settings (like VIM-mode) and
 other features.
 
 <div class="mx-auto w-1/2">![Varia mobile editor](./mobile.jpeg)</div>
 
-The mobile PWA is also a first class citizen.
+Mobile is also a first class citizen with a PWA.
 
-### Tags
+You'll notice in the screenshots above that there is no view where notes are sorted into hiearchical
+folder structures. Instead, I consider tags a supperior concept. It's possible to assign multiple
+tags to the same note, whereas a note would necessarily need to be in a single folder (in typical
+implementations anyway). Additionally, as we will see in a second, tags are a much more flexible and
+powerful concept.
 
-- auto tag
-- relative dates
-- tag completion
+In normal use, I simply append a line at the end of the note with `#work` or `#work #project-x` and
+varia parses this as a list of tags. I also have a popup with autocomplete for all existing tags in
+this line. Then, I can search by tag and find all tagged notes. Notably, this is just normal
+fulltext search, nothing special going on here.
 
-![Varia nested tags](./nested.png)
-
-![Varia automatic tag completion](./autotag.png)
-
-![Writing automatic tags in Varia](./autotag-write.png)
-
-### Reminders
-
-### Stream
+However, from jour I've learned the value of seeing not just a list of titles, but a chronological
+list of full notes in a single view to get a glimpse into e.g. the progress of a project. For this
+reason there is a separate stream view.
 
 ![Varia stream](./stream.png)
 
-### Dashboards
+This is conceptually just like the search screen (⌘+⇧+K instead of ⌘+K), except it doesn't show a
+list of titles to select a note for full viewing, it shows all the notes that match the search.
+Search terms here are not restricted to just tags.
+
+Related to tags is another feature I copied from jour: Autotags. If I'm at work, I want most of my
+notes to be tagged by `work`, so it's kind of a nuisance to have to manually tag everything I type.
+Similarly, when I'm screensharing and looking up some older note, I don't want to be revealing my
+personal notes. So there is a selector where I can globally set a tag that is influencing these two
+behaviours: Every new note is automatically tagged by it on write, and the search view is
+prefiltered by it as well (in addition to whatever search term I enter).
+
+![Varia automatic tag completion](./autotag.png)
+
+To indicate that a global autotag is active, I have this chip on the left side.
+
+![Writing automatic tags in Varia](./autotag-write.png)
+
+![Varia reminder](./reminder.png)
+
+- relative dates
+- reminders
+- inbox
 
 ![Varia dashboard](./dashboard.png)
 
@@ -129,16 +153,14 @@ The mobile PWA is also a first class citizen.
 
 ![Varia activity](./activity.png)
 
+![Varia sync](./sync.png)
+
 ## Implementation
 
 The joy of simple concepts
 
 - append only
 - everything is a note
-
-![Varia export](./export.png)
-
-![Varia sync](./sync.png)
 
 ## Learnings
 
