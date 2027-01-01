@@ -233,7 +233,8 @@ also shown in a special `parent > child` format. When items are checked off, the
 search etc. hide notes that contain these tags unless you're explicitly searching for those tags.
 Again, no special code path to handle archiving and deletion, no new UX affordance to find and
 recover deleted notes. I like it when some UX surface cleanly maps to existing machinery under the
-hood. Similar to how tags are really carrying their weight.
+hood. Similar to how tags are really carrying their weight. Now that I look back at it, I may aswell
+have implemented the parent relation using a tag.
 
 **Ops**: I debated a while how I want to sync data from the client database to the backend and how
 to preserve edit history. I was considering a litestream-like approach of syncing the
@@ -255,13 +256,29 @@ from introducing new features later. As it's built now, I can add new operation 
 problems should the need arise.
 
 If you care for more details, feel free to point your clanker at the repo:
-https://github.com/beingflo/varia.
-
-All in all I estimate the development time of varia to around 50 hours over the course of about a
-month.
+https://github.com/beingflo/varia. All in all I estimate the development time of varia to around 50
+hours over the course of about a month.
 
 ## Learnings
 
-Name of the game is now to control concept creep
+This is the largest side-project I've built with such heavy AI assistance. I've been keeping an eye
+out for how I like my workflow and what I need to be careful of in this new way of working. First,
+I've been following the software factory approaches other people are pursuing with interst, but I
+find I still like the interactive chit-chat and short feedback cycles. Maybe for professional work
+that will be the inevitable future, but for side projects, the overhead of needing to have rock
+solid spec up front doesn't seem worth it. So for now I think I'm sticking to my "conding agent on
+my local machine" ways.
 
-better specs -> op outbox example
+Simultaneously I have to be extremly careful not to get too lazy with formalizing my intent. I had a
+weird moment where I was very confident that the LLMs "mental" model of how the application was
+supposed to work was accurate, but it had diverged quite signifiantly: On the client, the full op
+sequence is stored such that even a total server loss can be recovered simply by resyncing again. To
+the LLM, the client only temporarily buffers ops that haven't been sent to the server. Once they are
+gone they are deleted, similar to new incoming ops from other devices, they are only applied to the
+materialized local representation, after that they are dropped. This is such a weird idea to me that
+I was blindsided when I realized how the LLM had implemented it. In the future I'm going to need to
+more closely formalize _something_, either spec or tests probably.
+
+Scope creep is another thing to keep an eye on. Things like vim-mode ended up being a waste of time,
+but implementation is so cheap now that you may run in danger of adding features because you can,
+not because they add value to your application.
