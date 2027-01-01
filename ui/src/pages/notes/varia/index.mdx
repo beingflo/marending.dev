@@ -16,18 +16,18 @@ naturally, since I've started building side-projects, I've been coming back to n
 ## Motivation
 
 Now before we get into this new thing I built, let me describe what I've been using before, as that
-nicely illustrates where most of the features here come from. For long form and peristent notes, I
-used [fieldnotes](/notes/fieldnotes). The neat thing about it is the minimalistic aesthetic and it's
-end-to-end encryption. Then for todo lists, I built [rest.quest](/notes/rest-quest). It's surface
-for interaction is so small it's barely there, but what it excels at is getting out of your way. I
+nicely illustrates where most of the features here come from. For long form and persistent notes, I
+used [fieldnotes](/notes/fieldnotes). The neat thing about it is the minimalistic aesthetic and its
+end-to-end encryption. Then for todo lists, I built [rest.quest](/notes/rest-quest). Its surface for
+interaction is so small it's barely there, but what it excels at is getting out of your way. I
 purpose built this to reduce friction as much as possible. Then, a bit later, I was missing a way to
 write one-off thoughts. Just quick ideas or simple one-liners that felt important enough to keep
 around but didn't warrant a spot as a permanent _note_. So I built [jour](/notes/jour), an equally
-simple and minimialist lab journal web app.
+simple and minimalist lab journal web app.
 
 And thus the holy trifecta was complete. I was happy for a while, truly! But then the nagging
 feeling in the back of my mind started again. In particular I didn't enjoy how a _thought_ had to
-choose between living in fieldnotes or jour based on it's ... permanence? whether it had a title? It
+choose between living in fieldnotes or jour based on its ... permanence? whether it had a title? It
 felt disjointed, the concept didn't click in my brain. When I wrote the project report on jour I had
 this disharmony present and wrote this beautiful piece of foreshadowing:
 
@@ -56,19 +56,19 @@ First arguably the most important point of interaction to a notebook: the editor
 
 The default view when visiting [varia](https://varia.page) for the first time shows an introductory
 note. The side panel on the right is on by default but configurable in settings. I built this mostly
-for mobile, on desktop I navigate exclusively by shortcuts. In the bottom left is the creation date
-of the visible note. The green dot in the bottom right (active when a sync is enabled), indicates
+for mobile; on desktop I navigate exclusively by shortcuts. In the bottom left is the creation date
+of the visible note. The green dot in the bottom right (active when sync is enabled) indicates
 connectivity and sync status.
 
 ![Varia example note](./example.png)
 
 Unlike fieldnotes, which had a full WYSIWYG rich text editor, I went with a simpler pattern here.
-Varia does highlight some markdown features to indicate titles, code blocks etc. and it
+Varia does highlight some markdown features to indicate titles, code blocks, etc., and it
 auto-enumerates lists. But by and large it's still a plaintext experience.
 
 ![Minimal Varia editor](./minimal.png)
 
-On a new note, the UI is as distraction free as possible. A feature I thought I needed until I built
+On a new note, the UI is as distraction-free as possible. A feature I thought I needed until I built
 it and ended up not using is vim-mode. Now it's just a toggle in settings in case I warm up to it
 again.
 
@@ -77,7 +77,7 @@ again.
 Apart from the markdown-style `- [ ]` checkboxes, varia also supports actual todo items attached to
 any note. They behave differently in that checking them off hides them, until they are made visible
 via shortcut. They can be arbitrarily nested. Items are themselves notes which can contain arbitrary
-content, they just show their first line when viewed on the parent note they are attached to.
+content; they just show their first line when viewed on the parent note they are attached to.
 
 ![Varia nested](./nested.png)
 
@@ -89,10 +89,10 @@ Varia, unlike fieldnotes, supports full-text search through all notes thanks to 
 ![Varia history](./history.png)
 
 There is a history view for each note that shows every change. With the synchronization model, there
-can theoretically be divergance, i.e. note versions that have the same parent version. This case is
-handled in the history view, but there is no automatic reconcilliation, the user would have to copy
-paste content from a selected version into the document to fix it. This is a deliberate choice as
-collaborative editing is not a feature I need.
+can theoretically be divergence, i.e. note versions that have the same parent version. This case is
+handled in the history view, but there is no automatic reconciliation, the user would have to
+copy-paste content from a selected version into the document to fix it. This is a deliberate choice
+as collaborative editing is not a feature I need.
 
 ![Varia help](./help.png)
 
@@ -105,18 +105,18 @@ and jour, I also added some import functionality.
 
 <div class="mx-auto w-1/2">![Varia mobile editor](./mobile.jpeg)</div>
 
-Mobile is also a first class citizen with a PWA.
+Mobile is also a first-class citizen with a PWA.
 
-You'll notice in the screenshots above that there is no view where notes are sorted into hiearchical
-folder structures. Instead, I consider tags a supperior concept. It's possible to assign multiple
-tags to the same note, whereas a note would necessarily need to be in a single folder (in typical
-implementations, anyway). Additionally, as we will see in a second, additional features neatly slot
-into the tag-shaped concept.
+You'll notice in the screenshots above that there is no view where notes are sorted into
+hierarchical folder structures. Instead, I consider tags a superior concept. It's possible to assign
+multiple tags to the same note, whereas a note would necessarily need to be in a single folder (in
+typical implementations, anyway). Additionally, as we will see in a second, additional features
+neatly slot into the tag-shaped concept.
 
 In normal use, I simply append a line at the end of the note with `#work` or `#work #project-x` and
 varia parses this as a list of tags. I also have a popup with autocomplete for all existing tags in
 this line. Then, I can search by tag and find all tagged notes. Notably, this is just normal
-fulltext search, nothing special going on here.
+full-text search, nothing special going on here.
 
 However, from jour I've learned the value of seeing not just a list of titles, but a chronological
 list of full notes in a single view to get a glimpse into e.g. the progress of a project. For this
@@ -125,7 +125,7 @@ reason there is a separate stream view.
 ![Varia stream](./stream.png)
 
 This is conceptually just like the search screen (⌘+⇧+K instead of ⌘+K), except it doesn't show a
-list of titles to select a note for full viewing, it shows all the notes that match the search.
+list of titles to select a note for full viewing; it shows all the notes that match the search.
 Search terms here are not restricted to just tags.
 
 Related to tags is another feature I copied from jour: Autotags. If I'm at work, I want most of my
@@ -141,7 +141,7 @@ To indicate that a global autotag is active, I have this chip on the left side.
 
 ![Writing automatic tags in Varia](./autotag-write.png)
 
-Now, I mentioned that tags are a powerful feature, let's get into that. Something I missed in a my
+Now, I mentioned that tags are a powerful feature, let's get into that. Something I missed in my
 previous productivity tools was a way to resurface a note or todo item at a particular point in
 time. Instead, I'd add a calendar entry for very small things. Now I've remedied the situation: Tags
 of a particular date format like `#2026-12-21` are treated like normal tags, but also considered for
@@ -156,14 +156,14 @@ blocker is now gone. I just tag that note with a date, and I'll have a reminder 
 future. Note that there is no push notification or anything here, I only see this box when I'm using
 varia. As I use it pretty much every day anyway and the things I use this functionality for are
 typically not super urgent matters, that works just fine for me. I added some special syntax for
-relative dates, too. Typing e.g. `#2w` autoexpands to an abosolute date two weeks from today upon
+relative dates, too. Typing e.g. `#2w` autoexpands to an absolute date two weeks from today upon
 saving it.
 
 I know I've hit a nerve with a feature when it proves useful in unexpected ways. I had a concept for
 an inbox on my "Varia ideas" list, but I struggled to find a clean UX pattern that doesn't bloat the
 application. But once I had these reminders implemented I realized that I can just tag a note with
 `#0d` and it pops up in the bottom left corner and _this_ is my inbox. I've even added a special
-`Save` button in the mobile side bar (visible above) that automates this. It's especially on mobile
+`Save` button in the mobile sidebar (visible above) that automates this. It's especially on mobile
 that I quickly jot something down but want to flesh out the thought on a real keyboard. So now I can
 do that, hit that "Save to inbox" button that appends `#{today}` and saves and I'll have it ready
 for refinement without getting lost. Neat!
@@ -179,10 +179,10 @@ why not utilize tags for this?
 
 ![Varia dashboard](./dashboard.png)
 
-Here you see a special tag syntax `@as[{alias}]` which hits two birds with one stone. First, this
-declares a particular note as a "named place", these exhibit the following special behaviours:
+Here you see a special tag syntax `@as[{alias}]` which kills two birds with one stone. First, this
+declares a particular note as a "named place"; these exhibit the following special behaviours:
 
-- they show up as `/~alias` in the url instead of just a note id for easier deep linking
+- they show up as `/~alias` in the URL instead of just a note ID for easier deep linking
 - they show up as special `~alias` search results at the top
 - in a `?q=` query param, these open directly instead of landing on the search screen
 
@@ -191,15 +191,15 @@ multiple, resulting in a dashboard just falls out for free.
 
 The `q` query param by the way is a learning from my [bookmark aggregator](/notes/go-rest-quest/):
 This allows using a Firefox keyword search to just type e.g. `v project-x` in the URL bar and it
-opens varia with `project-x` prefilled in the search bar. With full text search it's unlikely that
+opens varia with `project-x` prefilled in the search bar. With full-text search it's unlikely that
 any given search yields a unique hit, so you typically land on the search overview and can select
-which note you're looking for. Except for named places that is, here, when i search for `v varia`
+which note you're looking for. Except for named places, that is. Here, when I search for `v varia`
 I'm looking to land exactly on this dashboard, so for these cases I bypass the search view and go
 straight to the dashboard. Very handy.
 
 ![Varia activity](./activity.png)
 
-For some eyecandy I've implemented a little overview that shows all edit operations on a calendar
+For some eye candy I've implemented a little overview that shows all edit operations on a calendar
 heat map.
 
 Now all these features are available offline. To ensure data is synced to the backend one can simply
@@ -219,8 +219,8 @@ overeager, so I ended up with this abomination:
 ## Implementation
 
 This application is entirely the result of a bunch of reflection on how I want an application like
-this to work, lengthy discussions with an LLM on architecture and then an embarrasing lack of
-looking at code. But I do pride myself with caring deeply about containing the accidental complexity
+this to work, lengthy discussions with an LLM on architecture and then an embarrassing lack of
+looking at code. But I do pride myself on caring deeply about containing the accidental complexity
 in software. So let me outline a couple of neat implementation details.
 
 **Everything is a note**: At first I implemented todo items as a separate type of object that needs
@@ -229,62 +229,62 @@ on a nicer concept. Todo items are notes themselves, notes simply gain an option
 If set, that indicates that they are "sub-notes" that are shown in the form of todo items on the
 linked parent note. In this way, items trivially gain nesting. In search results, those items are
 also shown in a special `parent > child` format. When items are checked off, they simply gain a
-`#done` tag, when notes are deleted, they gain a `#deleted` tag. The only special sauce is how
+`#done` tag; when notes are deleted, they gain a `#deleted` tag. The only special sauce is how
 search etc. hide notes that contain these tags unless you're explicitly searching for those tags.
 Again, no special code path to handle archiving and deletion, no new UX affordance to find and
 recover deleted notes. I like it when some UX surface cleanly maps to existing machinery under the
-hood. Similar to how tags are really carrying their weight. Now that I look back at it, I may aswell
-have implemented the parent relation using a tag.
+hood. Similar to how tags are really carrying their weight. Now that I look back at it, I may as
+well have implemented the parent relation using a tag.
 
 **Ops**: I debated a while how I want to sync data from the client database to the backend and how
 to preserve edit history. I was considering a litestream-like approach of syncing the
 write-ahead-log, sending full note snapshots and diffing on the server for incremental storage etc.
 Here I found another approach that nicely clicks into place. Each editing action on the client is
 recorded as an operation. Currently there are two operation types, `note_snapshot` and `note_delta`.
-Snapshot is used for small notes or edit actions where large parts of a note changes. It includes
-the full new note content next to some metadata. For smaller edits and large notes, the delta op
-only contains a small diff to the previous version. The entire state of an account is now just a
-series of ops. They are always stored in full on the client and synchronized to the server when
-network conditions permit. Similarly, when other devices have pushed new ops, a client is going to
-fetch and apply new ops locally in a single API call that simultaneously pushes new local ops and
-receives new remote ops. For performance, the client web app also builds "materialized" views of
-this data to avoid having to e.g. replay a bunch of deltas to reach the current state during search.
-In essence this is very similar to event sourcing, a concept I've always found appealing. One
-consequence is that this sequence of ops is append-only, there is no way to retroactively change
-history. That meant thinking about the data structures quite deeply to ensure I don't block myself
-from introducing new features later. As it's built now, I can add new operation types without
-problems should the need arise.
+Snapshot is used for small notes or edit actions where large parts of a note change. It includes the
+full new note content next to some metadata. For smaller edits and large notes, the delta op only
+contains a small diff to the previous version. The entire state of an account is now just a series
+of ops. They are always stored in full on the client and synchronized to the server when network
+conditions permit. Similarly, when other devices have pushed new ops, a client is going to fetch and
+apply new ops locally in a single API call that simultaneously pushes new local ops and receives new
+remote ops. For performance, the client web app also builds "materialized" views of this data to
+avoid having to e.g. replay a bunch of deltas to reach the current state during search. In essence
+this is very similar to event sourcing, a concept I've always found appealing. One consequence is
+that this sequence of ops is append-only; there is no way to retroactively change history. That
+meant thinking about the data structures quite deeply to ensure I don't block myself from
+introducing new features later. As it's built now, I can add new operation types without problems
+should the need arise.
 
 If you care for more details, feel free to point your clanker at the repo:
-https://github.com/beingflo/varia. All in all I estimate the development time of varia to around 50
+https://github.com/beingflo/varia. All in all I estimate the development time of varia at around 50
 hours over the course of about a month.
 
 ## Learnings
 
 This is the largest side-project I've built with such heavy AI assistance. I've been keeping an eye
 out for how I like my workflow and what I need to be careful of in this new way of working. First,
-I've been following the software factory approaches other people are pursuing with interst, but I
+I've been following the software factory approaches other people are pursuing with interest, but I
 find I still like the interactive chit-chat and short feedback cycles. Maybe for professional work
-that will be the inevitable future, but for side projects, the overhead of needing to have rock
-solid spec up front doesn't seem worth it. So for now I think I'm sticking to my "conding agent on
-my local machine" ways.
+that will be the inevitable future, but for side projects, the overhead of needing to have a rock
+solid spec up front doesn't seem worth it. So for now I think I'm sticking to my "coding agent on my
+local machine" ways.
 
-Simultaneously I have to be extremly careful not to get too lazy with formalizing my intent. I had a
-weird moment where I was very confident that the LLMs "mental" model of how the application was
-supposed to work was accurate, but it had diverged quite signifiantly: On the client, the full op
+Simultaneously I have to be extremely careful not to get too lazy with formalizing my intent. I had
+a weird moment where I was very confident that the LLM's "mental" model of how the application was
+supposed to work was accurate, but it had diverged quite significantly: On the client, the full op
 sequence is stored such that even a total server loss can be recovered simply by resyncing again. To
 the LLM, the client only temporarily buffers ops that haven't been sent to the server. Once they are
-gone they are deleted, similar to new incoming ops from other devices, they are only applied to the
-materialized local representation, after that they are dropped. This is such a weird idea to me that
+sent, they are deleted. Similar to new incoming ops from other devices, they are only applied to the
+materialized local representation; after that they are dropped. This is such a weird idea to me that
 I was blindsided when I realized how the LLM had implemented it. In the future I'm going to need to
-more closely formalize _something_, either spec or tests probably.
+more closely formalize _something_, either a spec or tests, probably.
 
 Scope creep is another thing to keep an eye on. Things like vim-mode ended up being a waste of time,
-but implementation is so cheap now that you may run in danger of adding features because you can,
-not because they add value to your application.
+but implementation is so cheap now that you may run the risk of adding features because you can, not
+because they add value to your application.
 
 It's interesting to look back now, around mid last year I was quite an [LLM sceptic](/notes/llm/).
 I'm taking pride in my work, so the prospect that a machine can write good code was an emotionally
 demanding thing to consider. Side projects like this are helping me realize that I can find
-fullfillment not just in writing code, but solving problems. The satisfaction is definitely not the
-same though.
+fulfillment not just in writing code, but in solving problems. The satisfaction is definitely not
+the same though.
