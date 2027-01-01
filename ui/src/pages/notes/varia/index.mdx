@@ -168,11 +168,41 @@ that I quickly jot something down but want to flesh out the thought on a real ke
 do that, hit that "Save to inbox" button that appends `#{today}` and saves and I'll have it ready
 for refinement without getting lost. Neat!
 
+But that's not all. I was also exploring a couple of ways to implement dashboards in varia.
+Sometimes it's convenient to see multiple related notes side-by-side without having to tab back and
+forth. Now naturally you can implement this easily once you figure out the interactive pattern of
+creating these dashboards, but I like to find a way without expanding the conceptual surface area of
+the application: No new shortcut, settings screen, type of object the user needs to be aware of. So
+first I considered representing dashboards as notes themselves, effectively some JSON content that
+describes the layout and which notes are contained. But that turned somewhat messy. Then it hit me,
+why not utilize tags for this?
+
 ![Varia dashboard](./dashboard.png)
 
-![Varia debug](./debug.png)
+Here you see a special tag syntax `@as[{alias}]` which hits two birds with one stone. First, this
+declares a particular note as a "named place", these exhibit the following special behaviours:
+
+- they show up as `/~alias` in the url instead of just a note id for easier deep linking
+- they show up as special `~alias` search results at the top
+- in a `?q=` query param, these open directly instead of landing on the search screen
+
+And then, the idea that a named place doesn't have to be a single note but that it can be applied to
+multiple, resulting in a dashboard just falls out for free.
+
+The `q` query param by the way is a learning from my [bookmark aggregator](/notes/go-rest-quest/):
+This allows using a Firefox keyword search to just type e.g. `v project-x` in the URL bar and it
+opens varia with `project-x` prefilled in the search bar. With full text search it's unlikely that
+any given search yields a unique hit, so you typically land on the search overview and can select
+which note you're looking for. Except for named places that is, here, when i search for `v varia`
+I'm looking to land exactly on this dashboard, so for these cases I bypass the search view and go
+straight to the dashboard. Very handy.
 
 ![Varia activity](./activity.png)
+
+For some eyecandy I've implemented a little overview that shows all edit operations on a calendar
+heat map.
+
+![Varia debug](./debug.png)
 
 ![Varia sync](./sync.png)
 
