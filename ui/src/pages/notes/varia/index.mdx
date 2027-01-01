@@ -1,7 +1,7 @@
 ---
 title: 'Varia: A local-first, encrypted notebook'
 subtitle: 'A project report'
-date: '30 Dec 2026'
+date: '02 Jan 2027'
 link: '/notes/varia/'
 layout: 'src/layouts/NoteLayout.astro'
 draft: true
@@ -18,15 +18,12 @@ naturally, since I've started building side-projects, I've been coming back to n
 Now before we get into this new thing I built, let me describe what I've been using before, as that
 nicely illustrates where most of the features here come from. For long form and peristent notes, I
 used [fieldnotes](/notes/fieldnotes). The neat thing about it is the minimalistic aesthetic and it's
-end-to-end encryption.
-
-Then for todo lists, I built [rest.quest](/notes/rest-quest). It's surface for interaction is so
-small it's barely there, but what it excels at is getting out of your way. I purpose built this to
-reduce friction as much as possible.
-
-Then, a bit later, I was missing a way to write one-off thoughts. Just quick ideas or simple
-one-liners that felt important enough to keep around but didn't warrant a spot as a permanent
-_note_. So I built [jour](/notes/jour), an equally simple and minimialist lab journal web app.
+end-to-end encryption. Then for todo lists, I built [rest.quest](/notes/rest-quest). It's surface
+for interaction is so small it's barely there, but what it excels at is getting out of your way. I
+purpose built this to reduce friction as much as possible. Then, a bit later, I was missing a way to
+write one-off thoughts. Just quick ideas or simple one-liners that felt important enough to keep
+around but didn't warrant a spot as a permanent _note_. So I built [jour](/notes/jour), an equally
+simple and minimialist lab journal web app.
 
 And thus the holy trifecta was complete. I was happy for a while, truly! But then the nagging
 feeling in the back of my mind started again. In particular I didn't enjoy how a _thought_ had to
@@ -40,16 +37,16 @@ this disharmony present and wrote this beautiful piece of foreshadowing:
 And so here we are. I've learned from all that came before it and created the knowledge management
 system to rule them all: [varia](https://varia.page)! (until I have other plans, that is)
 
-## Concepts
-
 With fieldnotes, I would occasionally have a situation where I'd want to look something up but
 didn't have an internet connection, or in one particular case, my server was down. So it was clear
 that varia would have to be local-first, i.e., a full copy of all my notes is available offline. To
-make sure a server compromise wouldn't be the catastrophic, I also wanted to maintain end-to-end
-encryption on the client.
+make sure a server compromise wouldn't be catastrophic, I also wanted to maintain end-to-end
+encryption on the client. Then, as a marked improvement over fieldnotes, I also wanted full version
+history of my notes, not just the latest snapshot.
 
-Then, as a marked improvement over fieldnotes, I wanted full version history of my notes, not just
-the latest snapshot.
+With these requirements, I landed on an architecture where the web app locally keeps all notes in a
+SQLite database and syncs encrypted update operations to a server I self-host. These operations are
+append-only, so history is always fully preserved.
 
 ## Features
 
@@ -60,7 +57,8 @@ First arguably the most important point of interaction to a notebook: the editor
 The default view when visiting [varia](https://varia.page) for the first time shows an introductory
 note. The side panel on the right is on by default but configurable in settings. I built this mostly
 for mobile, on desktop I navigate exclusively by shortcuts. In the bottom left is the creation date
-of the visible note.
+of the visible note. The green dot in the bottom right (active when a sync is enabled), indicates
+connectivity and sync status.
 
 ![Varia example note](./example.png)
 
@@ -79,7 +77,7 @@ again.
 Apart from the markdown-style `- [ ]` checkboxes, varia also supports actual todo items attached to
 any note. They behave differently in that checking them off hides them, until they are made visible
 via shortcut. They can be arbitrarily nested. Items are themselves notes which can contain arbitrary
-content, they just show their first line when viewed by the parent note they are attached to.
+content, they just show their first line when viewed on the parent note they are attached to.
 
 ![Varia nested](./nested.png)
 
@@ -100,8 +98,10 @@ collaborative editing is not a feature I need.
 
 ![Varia export](./export.png)
 
-Then there is a settings page with an overview of shortcuts, some UI settings (like VIM-mode) and
-other features.
+Then there is a settings page with an overview of shortcuts, some UI settings like VIM-mode and
+other features. I have a handy markdown export feature here as well as a more technical "account"
+export, which contains full version history of all notes. For the initial migration from fieldnotes
+and jour, I also added some import functionality.
 
 <div class="mx-auto w-1/2">![Varia mobile editor](./mobile.jpeg)</div>
 
@@ -110,8 +110,8 @@ Mobile is also a first class citizen with a PWA.
 You'll notice in the screenshots above that there is no view where notes are sorted into hiearchical
 folder structures. Instead, I consider tags a supperior concept. It's possible to assign multiple
 tags to the same note, whereas a note would necessarily need to be in a single folder (in typical
-implementations anyway). Additionally, as we will see in a second, tags are a much more flexible and
-powerful concept.
+implementations, anyway). Additionally, as we will see in a second, additional features neatly slot
+into the tag-shaped concept.
 
 In normal use, I simply append a line at the end of the note with `#work` or `#work #project-x` and
 varia parses this as a list of tags. I also have a popup with autocomplete for all existing tags in
@@ -166,7 +166,7 @@ application. But once I had these reminders implemented I realized that I can ju
 `Save` button in the mobile side bar (visible above) that automates this. It's especially on mobile
 that I quickly jot something down but want to flesh out the thought on a real keyboard. So now I can
 do that, hit that "Save to inbox" button that appends `#{today}` and saves and I'll have it ready
-for refinement without getting lost.
+for refinement without getting lost. Neat!
 
 ![Varia dashboard](./dashboard.png)
 
