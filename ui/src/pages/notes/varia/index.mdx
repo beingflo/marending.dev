@@ -202,16 +202,40 @@ straight to the dashboard. Very handy.
 For some eyecandy I've implemented a little overview that shows all edit operations on a calendar
 heat map.
 
-![Varia debug](./debug.png)
+Now all these features are available offline. To ensure data is synced to the backend one can simply
+create an account in the sync settings. This generates a new access token and encryption key and all
+data is sent encrypted to my server. Now a second device can be synced by entering the same
+credentials.
 
 ![Varia sync](./sync.png)
 
+And finally a happy little accident. I was trying to debug the data structures in the client-side
+SQLite database, which was proving to be annoying. So I had my LLM of choice implement a minimal
+database viewer inside the application. I was expecting much less, but these models tend to be
+overeager, so I ended up with this abomination:
+
+![Varia debug](./debug.png)
+
 ## Implementation
 
-The joy of simple concepts
+This application is entirely the result of a bunch of reflection on how I want an application like
+this to work, lengthy discussions with an LLM on architecture and then an embarrasing lack of
+looking at code. But I do pride myself with caring deeply about containing the accidental complexity
+in software. So let me outline a couple of neat implementation details.
 
-- append only
-- everything is a note
+**Everything is a note**: At first I implemented todo items as a separate type of object that needs
+to be stored, handled, synced to the backend etc. That didn't sit right with me. Ultimately I landed
+on a nicer concept. Todo items are notes themselves, notes simply gain an optional `parent` pointer.
+If set, that indicates that they are "sub-notes" that are shown in the form of todo items on the
+linked parent note. In this way, items trivially gain nesting. In search results, those items are
+also shown in a special `parent > child` format. When items are checked off, they simply gain a
+`#done` tag, when notes are deleted, they gain a `#deleted` tag. The only special sauce is how
+search etc. hide notes that contain these tags unless you're explicitly searching for those tags.
+Again, no special code path to handle archiving and deletion, no new UX affordance to find and
+recover deleted notes. I like it when some UX surface cleanly maps to existing machinery under the
+hood. Similar to how tags are really carrying their weight.
+
+**Ops**: snapshot / delta, event sourcing
 
 ## Learnings
 
