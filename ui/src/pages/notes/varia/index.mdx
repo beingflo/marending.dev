@@ -235,7 +235,30 @@ Again, no special code path to handle archiving and deletion, no new UX affordan
 recover deleted notes. I like it when some UX surface cleanly maps to existing machinery under the
 hood. Similar to how tags are really carrying their weight.
 
-**Ops**: snapshot / delta, event sourcing
+**Ops**: I debated a while how I want to sync data from the client database to the backend and how
+to preserve edit history. I was considering a litestream-like approach of syncing the
+write-ahead-log, sending full note snapshots and diffing on the server for incremental storage etc.
+Here I found another approach that nicely clicks into place. Each editing action on the client is
+recorded as an operation. Currently there are two operation types, `note_snapshot` and `note_delta`.
+Snapshot is used for small notes or edit actions where large parts of a note changes. It includes
+the full new note content next to some metadata. For smaller edits and large notes, the delta op
+only contains a small diff to the previous version. The entire state of an account is now just a
+series of ops. They are always stored in full on the client and synchronized to the server when
+network conditions permit. Similarly, when other devices have pushed new ops, a client is going to
+fetch and apply new ops locally in a single API call that simultaneously pushes new local ops and
+receives new remote ops. For performance, the client web app also builds "materialized" views of
+this data to avoid having to e.g. replay a bunch of deltas to reach the current state during search.
+In essence this is very similar to event sourcing, a concept I've always found appealing. One
+consequence is that this sequence of ops is append-only, there is no way to retroactively change
+history. That meant thinking about the data structures quite deeply to ensure I don't block myself
+from introducing new features later. As it's built now, I can add new operation types without
+problems should the need arise.
+
+If you care for more details, feel free to point your clanker at the repo:
+https://github.com/beingflo/varia.
+
+All in all I estimate the development time of varia to around 50 hours over the course of about a
+month.
 
 ## Learnings
 
