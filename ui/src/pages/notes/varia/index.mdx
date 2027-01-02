@@ -115,8 +115,7 @@ the tag-shaped concept.
 
 In normal use, I simply append a line at the end of the note with `#work` or `#work #project-x`, and
 varia parses it as a list of tags. I also have an autocomplete popup for all existing tags on that
-line. Then, I can search by tag and find all tagged notes. Notably, this is just normal full-text
-search. Nothing special going on here.
+line. Then, I can search by tag just as well as other content.
 
 However, from jour I've learned the value of seeing not just a list of titles, but a chronological
 list of full notes in a single view to get a glimpse into, for example, the progress of a project.
@@ -128,18 +127,18 @@ This is conceptually just like the search screen (⌘+⇧+K instead of ⌘+K), e
 list of titles to select a note for full viewing. Instead, it shows all the notes that match the
 search. Search terms here are not restricted to just tags.
 
-Another feature I copied from jour is autotags. If I'm at work, I want most of my notes to be tagged
-with `work`, so it's kind of a nuisance to have to tag everything I type manually. Similarly, when
-I'm screensharing and looking up an older note, I don't want to reveal my personal notes. So there
-is a selector where I can set a global tag that influences both behaviours: every new note is
-automatically tagged with it when written, and the search view is prefiltered by it too (in addition
-to whatever search term I enter).
+Another feature I copied from jour is the context tag. If I'm at work, I want most of my notes to be
+tagged with `work`, so it's kind of a nuisance to have to tag everything I type manually. Similarly,
+when I'm screensharing and looking up an older note, I don't want to reveal my personal notes. So
+there is a selector where I can set a context tag that influences both behaviours: every new
+top-level note is tagged with it on creation, and search and stream views are prefiltered by it too
+(in addition to whatever search term I enter).
 
-![Varia automatic tag completion](./autotag.png)
+![Varia context tag completion](./autotag.png)
 
-There's a chip on the left side to indicate that a global autotag is active.
+There's a chip on the left side to indicate that a context tag is active.
 
-![Writing automatic tags in Varia](./autotag-write.png)
+![Writing context tags in Varia](./autotag-write.png)
 
 Now, I mentioned that tags are a powerful feature — let's get into that. One thing I missed in my
 previous productivity tools was a way to resurface a note or todo item at a particular point in
@@ -223,16 +222,16 @@ complexity in software. So let me outline a couple of neat implementation detail
 
 **Everything is a note**: At first I implemented todo items as a separate type of object that needed
 to be stored, handled, synced to the backend, and so on. That didn't sit right with me. Ultimately I
-landed on a nicer concept. Todo items are notes themselves. Notes simply gain an optional `parent`
-pointer. If set, that indicates they are "sub-notes", shown as todo items on the linked parent note.
-In this way, items trivially gain nesting. In search results, those items are also shown in a
-special `parent > child` format. When items are checked off, they gain a `#done` tag; when notes are
-deleted, they gain a `#deleted` tag. The only special sauce is how search and similar views hide
-notes carrying these tags unless you're explicitly searching for them. Again, no special code path
-to handle archiving and deletion, and no new UX affordance to find and recover deleted notes. I like
-it when some UX surface cleanly maps to existing machinery under the hood, similar to how tags are
-really carrying their weight. Now that I look back at it, I may as well have implemented the parent
-relation using a tag.
+landed on a nicer concept. Todo items are notes themselves. Notes simply gain an optional
+`container` field. If set, that indicates they are "sub-notes", shown as todo items on the container
+note. In this way, items trivially gain nesting. In search results, those items are also shown in a
+special `container › item` format. When items are checked off, they gain a `#done` tag; when notes
+are deleted, they gain a `#deleted` tag. The only special sauce is how search and similar views hide
+notes carrying these tags unless you're explicitly searching for them. Again, no separate object
+type or table handles archiving and deletion. The `#done` and `#deleted` streams surface those tags
+for recovery. I like it when some UX surface cleanly maps to existing machinery under the hood,
+similar to how tags are really carrying their weight. Now that I look back at it, I may as well have
+implemented the container relation using a tag.
 
 **Ops**: I debated for a while how to sync data from the client database to the backend and how to
 preserve edit history. I was considering a Litestream-like approach of syncing the write-ahead log,
