@@ -45,6 +45,7 @@ const notes = [
   "/notes/pmtiles/",
   "/notes/acta/",
   "/notes/agent-isolation/",
+  "/notes/varia/",
 ];
 
 test.describe("Visual regression", () => {
